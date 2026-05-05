@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Alif — Fullstack Developer & QA Tester(Manual & Automation)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<style>
+  :root {
+    --bg: #080a0f;
+    --surface: #0d1117;
+    --glass: rgba(255,255,255,0.03);
+    --glass-border: rgba(255,255,255,0.07);
+    --accent: #7DF9C2;
+    --accent2: #4FC3F7;
+    --accent3: #FFD700;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --card: rgba(13,17,23,0.8);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-follower {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(125,249,194,0.3);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.4s cubic-bezier(0.23,1,0.32,1), opacity 0.3s;
+  }
+  body:hover .cursor-follower { opacity: 1; }
+
+  h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  /* Glass card */
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  /* Glow */
+  .glow-accent { box-shadow: 0 0 40px rgba(125,249,194,0.12), 0 0 80px rgba(125,249,194,0.05); }
+  .glow-text { text-shadow: 0 0 30px rgba(125,249,194,0.4); }
+  .glow-blue { box-shadow: 0 0 40px rgba(79,195,247,0.12); }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 1.25rem 0;
+    transition: all 0.4s ease;
+  }
+  nav.scrolled {
+    background: rgba(8,10,15,0.9);
+    backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .nav-link {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.3s ease;
+    position: relative;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .nav-link:hover { color: var(--accent); }
+  .nav-link:hover::after { width: 100%; }
+
+  /* Section */
+  section { padding: 7rem 0; }
+  .section-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  /* Hero */
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(125,249,194,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 50%, rgba(79,195,247,0.05) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* Headline */
+  .hero-title {
+    font-size: clamp(2.8rem, 7vw, 6.5rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+  .accent-word { color: var(--accent); }
+
+  /* CTA buttons */
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: none; cursor: pointer;
+    transition: all 0.3s ease;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 35px rgba(125,249,194,0.35);
+  }
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  }
+  .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  /* Badge */
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.3rem 0.85rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-radius: 2px;
+  }
+  .badge-green { background: rgba(125,249,194,0.1); color: var(--accent); border: 1px solid rgba(125,249,194,0.2); }
+  .badge-blue { background: rgba(79,195,247,0.1); color: var(--accent2); border: 1px solid rgba(79,195,247,0.2); }
+  .badge-gold { background: rgba(255,215,0,0.1); color: var(--accent3); border: 1px solid rgba(255,215,0,0.2); }
+
+  /* Skill pill */
+  .skill-pill {
+    padding: 0.45rem 1rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    color: var(--muted);
+    transition: all 0.25s ease;
+    cursor: default;
+    font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: 0.03em;
+  }
+  .skill-pill:hover {
+    background: rgba(125,249,194,0.08);
+    border-color: rgba(125,249,194,0.25);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .skill-pill.qa:hover {
+    background: rgba(79,195,247,0.08);
+    border-color: rgba(79,195,247,0.25);
+    color: var(--accent2);
+  }
+
+  /* Project card */
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--glass-border);
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .project-card:hover::before { opacity: 1; }
+  .project-card:hover {
+    border-color: rgba(125,249,194,0.2);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(125,249,194,0.06);
+  }
+  .project-card.qa-card:hover {
+    border-color: rgba(79,195,247,0.2);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(79,195,247,0.06);
+  }
+  .project-card.qa-card::before {
+    background: linear-gradient(90deg, transparent, var(--accent2), transparent);
+  }
+
+  /* Timeline */
+  .timeline-item { position: relative; padding-left: 2.5rem; }
+  .timeline-item::before {
+    content: '';
+    position: absolute; left: 0; top: 10px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(125,249,194,0.5);
+  }
+  .timeline-item::after {
+    content: '';
+    position: absolute; left: 4px; top: 20px;
+    width: 1px;
+    height: calc(100% + 2rem);
+    background: linear-gradient(to bottom, rgba(125,249,194,0.3), transparent);
+  }
+  .timeline-item:last-child::after { display: none; }
+
+  /* Stat number */
+  .stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  /* Animate in */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Mobile menu */
+  .mobile-menu {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(8,10,15,0.98);
+    z-index: 99;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+  }
+  .mobile-menu.open { display: flex; }
+
+  /* Contact link */
+  .contact-link {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .contact-link:hover {
+    border-color: rgba(125,249,194,0.3);
+    background: rgba(125,249,194,0.05);
+    transform: translateX(6px);
+  }
+
+  /* Section divider */
+  .divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+  }
+
+  /* Marquee */
+  .marquee-track {
+    display: flex; gap: 2rem;
+    animation: marquee 25s linear infinite;
+    width: max-content;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee-wrap { overflow: hidden; mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent); }
+
+  /* Hamburger */
+  .hamburger span {
+    display: block; width: 22px; height: 2px;
+    background: var(--text);
+    transition: all 0.3s ease;
+  }
+  .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(3px, 3px); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(3px, -3px); }
+
+  @media (max-width: 768px) {
+    body { cursor: auto; }
+    .cursor, .cursor-follower { display: none; }
+    section { padding: 5rem 0; }
+    .hero-title { font-size: clamp(2.2rem, 10vw, 3.5rem); }
+  }
+
+  /* Certifications */
+.cert-card {
+  background: var(--card);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: all 0.4s ease;
+  position: relative;
+}
+.cert-card:hover {
+  border-color: rgba(125,249,194,0.25);
+  transform: translateY(-6px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 40px rgba(125,249,194,0.07);
+}
+.cert-img-wrap {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16/10;
+  background: #0a0d12;
+}
+.cert-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease, filter 0.4s ease;
+  filter: brightness(0.85) contrast(1.05);
+}
+.cert-card:hover .cert-img {
+  transform: scale(1.04);
+  filter: brightness(0.5) contrast(1.05);
+}
+.cert-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.cert-card:hover .cert-overlay { opacity: 1; }
+.cert-view-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.65rem 1.35rem;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.cert-view-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(125,249,194,0.4);
+}
+.cert-badge-corner {
+  position: absolute; top: 10px; right: 10px;
+  width: 30px; height: 30px;
+  border: 1px solid rgba(125,249,194,0.3);
+  background: rgba(8,10,15,0.7);
+  backdrop-filter: blur(8px);
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent);
+  font-size: 0.75rem;
+}
+.cert-body {
+  padding: 1.25rem 1.25rem 1.4rem;
+}
+.cert-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 0.3rem;
+}
+.cert-issuer {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.cert-tag {
+  font-size: 0.68rem;
+  padding: 0.2rem 0.6rem;
+  background: rgba(125,249,194,0.07);
+  color: var(--accent);
+  border-radius: 2px;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.cert-tag-blue {
+  background: rgba(79,195,247,0.07);
+  color: var(--accent2);
+}
+.cert-tag-gold {
+  background: rgba(255,215,0,0.07);
+  color: var(--accent3);
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+    <a href="#hero" class="flex items-center gap-2 no-underline">
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:1.1rem;color:var(--accent);">AR</span>
+      <span style="font-size:0.65rem;color:var(--muted);letter-spacing:0.15em;font-family:'Space Grotesk',sans-serif;">DEV</span>
+    </a>
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#about" class="nav-link">About</a>
+      <a href="#skills" class="nav-link">Skills</a>
+      <a href="#projects" class="nav-link">Projects</a>
+      <a href="#experience" class="nav-link">Experience</a>
+      <a href="#certifications" class="nav-link">Certifications</a>
+      <a href="#contact" class="nav-link">Contact</a>
+    </div>
+    <button class="md:hidden hamburger flex flex-col gap-1.5 cursor-pointer bg-transparent border-none" id="hamburger">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" class="nav-link text-2xl" onclick="closeMobile()">About</a>
+  <a href="#skills" class="nav-link text-2xl" onclick="closeMobile()">Skills</a>
+  <a href="#projects" class="nav-link text-2xl" onclick="closeMobile()">Projects</a>
+  <a href="#experience" class="nav-link text-2xl" onclick="closeMobile()">Experience</a>
+  <a href="#contact" class="nav-link text-2xl" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section id="hero" style="min-height:100vh;display:flex;align-items:center;position:relative;padding-top:6rem;">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="max-w-7xl mx-auto px-6 w-full relative z-10">
+
+    <div class="mb-6" style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <span class="badge badge-green"><i class="fas fa-circle" style="font-size:0.5rem;"></i> Available for hire</span>
+      <span class="badge badge-blue">Fullstack + QA</span>
+    </div>
+
+    <h1 class="hero-title mb-6">
+      Building apps.<br/>
+      <span class="accent-word glow-text">Ensuring quality.</span><br/>
+      Shipping results.
+    </h1>
+
+    <p style="font-size:1.1rem;color:var(--muted);max-width:560px;line-height:1.75;margin-bottom:2.5rem;">
+      Building reliable applications and ensuring software quality through development and testing. Fullstack Web Developer | QA Automation.
+    </p>
+
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:4rem;">
+      <a href="#projects" class="btn-primary"><i class="fas fa-arrow-right"></i> View Projects</a>
+      <a href="#contact" class="btn-outline"><i class="fas fa-paper-plane"></i> Contact Me</a>
+    </div>
+
+    <!-- Stats row -->
+    
+
+  </div>
+
+  <!-- Scroll indicator -->
+  <div style="position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.5rem;opacity:0.4;">
+    <span style="font-size:0.65rem;font-family:'Space Grotesk',sans-serif;letter-spacing:0.2em;color:var(--muted);">SCROLL</span>
+    <div style="width:1px;height:40px;background:linear-gradient(to bottom,var(--accent),transparent);animation:pulse 2s infinite;"></div>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="divider"></div>
+<div style="padding:1.5rem 0;overflow:hidden;">
+  <div class="marquee-wrap">
+    <div class="marquee-track" style="gap:3rem;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">FULLSTACK DEVELOPMENT</span>
+      <span style="color:var(--accent);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">QA AUTOMATION</span>
+      <span style="color:var(--accent2);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">MANUAL TESTING</span>
+      <span style="color:var(--accent);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">API TESTING</span>
+      <span style="color:var(--accent2);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">BUG REPORTING</span>
+      <span style="color:var(--accent);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">PLAYWRIGHT</span>
+      <span style="color:var(--accent2);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">REACT.JS</span>
+      <span style="color:var(--accent);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">POSTMAN</span>
+      <span style="color:var(--accent2);font-size:0.5rem;">◆</span>
+      <!-- duplicate for seamless loop -->
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">FULLSTACK DEVELOPMENT</span>
+      <span style="color:var(--accent);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">QA AUTOMATION</span>
+      <span style="color:var(--accent2);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">MANUAL TESTING</span>
+      <span style="color:var(--accent);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">API TESTING</span>
+      <span style="color:var(--accent2);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">BUG REPORTING</span>
+      <span style="color:var(--accent);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">PLAYWRIGHT</span>
+      <span style="color:var(--accent2);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">REACT.JS</span>
+      <span style="color:var(--accent);font-size:0.5rem;">◆</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:0.75rem;letter-spacing:0.2em;color:var(--muted);">POSTMAN</span>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+
+<!-- ===== ABOUT ===== -->
+<section id="about">
+  <div class="max-w-7xl mx-auto px-6">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;" class="about-grid">
+
+      <div class="fade-up">
+        <p class="section-label">About Me</p>
+        <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:800;line-height:1.1;margin-bottom:2rem;">
+          Build software.<br/><span style="color:var(--accent);">Make sure it<br/>actually works.</span>
+        </h2>
+        <div style="display:flex;gap:0.75rem;margin-bottom:2rem;flex-wrap:wrap;">
+          <span class="badge badge-green">Fullstack Dev</span>
+          <span class="badge badge-blue">QA Tester (Manual & Automation)</span>
+          <span class="badge badge-gold">Open to Work</span>
+        </div>
+      </div>
+
+      <div class="fade-up" style="transition-delay:0.2s;">
+        <p style="color:var(--muted);line-height:1.85;margin-bottom:1.5rem;font-size:1rem;">
+        Fullstack Developer with an interest in QA and software reliability. I enjoy building web applications while making sure the features work properly through testing and continuous improvement. I focus on writing clean, maintainable code and supporting it with structured testing.
+        </p>
+        <p style="color:var(--muted);line-height:1.85;margin-bottom:1.5rem;font-size:1rem;">
+          On the QA side, I've grown from writing structured manual test cases to building end-to-end automation suites using <span style="color:var(--text);">Playwright</span> and <span style="color:var(--text);">Cypress</span>. I document bugs clearly with reproduction steps, severity classifications, and evidence — not vague descriptions.
+        </p>
+        <p style="color:var(--muted);line-height:1.85;font-size:1rem;">
+          I understand the basics of <span style="color:var(--text);">SDLC and STLC</span> and how quality should be considered from the early development phase, not only during final testing. I’m also familiar with tools like <span style="color:var(--text);">Jira, Trello, Postman, and git</span> for collaboration in development teams.
+
+        <div style="margin-top:2rem;padding:1.25rem;background:rgba(125,249,194,0.04);border:1px solid rgba(125,249,194,0.12);border-radius:4px;">
+          <p style="font-family:'Space Grotesk',sans-serif;font-size:0.8rem;letter-spacing:0.05em;color:var(--accent);margin-bottom:0.5rem;">CORE APPROACH</p>
+          <p style="color:var(--muted);font-size:0.9rem;font-style:italic;">"Ship code that works, test code that proves it."</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== SKILLS ===== -->
+<section id="skills">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16 fade-up">
+      <p class="section-label">Technical Expertise</p>
+      <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:800;">Skills & Tooling</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;" class="skills-grid">
+
+      <!-- Dev Skills -->
+      <div class="glass fade-up" style="padding:2rem;border-radius:4px;transition-delay:0.1s;">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.75rem;">
+          <div style="width:36px;height:36px;background:rgba(125,249,194,0.1);border:1px solid rgba(125,249,194,0.2);border-radius:4px;display:flex;align-items:center;justify-content:center;">
+            <i class="fas fa-code" style="color:var(--accent);font-size:0.85rem;"></i>
+          </div>
+          <div>
+            <h3 style="font-size:1rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">Development</h3>
+            <p style="font-size:0.7rem;color:var(--muted);">Fullstack Engineering Stack</p>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+          <span class="skill-pill">JavaScript</span>
+          <span class="skill-pill">Java</span>
+          <span class="skill-pill">TypeScript</span>
+          <span class="skill-pill">React.js</span>
+          <span class="skill-pill">Next.js</span>
+          <span class="skill-pill">Node.js</span>
+          <span class="skill-pill">Express.js</span>
+          <span class="skill-pill">Spring Boot</span>
+          <span class="skill-pill">MongoDB</span>
+          <span class="skill-pill">CI / CD</span>
+          <span class="skill-pill">Redis</span>
+          <span class="skill-pill">MySQL</span>
+          <span class="skill-pill">REST API</span>
+          <span class="skill-pill">Git / GitHub</span>
+          <span class="skill-pill">Tailwind CSS</span>
+        </div>
+      </div>
+
+      <!-- QA Skills -->
+      <div class="glass fade-up" style="padding:2rem;border-radius:4px;transition-delay:0.2s;border-color:rgba(79,195,247,0.12);">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.75rem;">
+          <div style="width:36px;height:36px;background:rgba(79,195,247,0.1);border:1px solid rgba(79,195,247,0.2);border-radius:4px;display:flex;align-items:center;justify-content:center;">
+            <i class="fas fa-bug" style="color:var(--accent2);font-size:0.85rem;"></i>
+          </div>
+          <div>
+            <h3 style="font-size:1rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">QA</h3>
+            <p style="font-size:0.7rem;color:var(--muted);">Testing & Quality Assurance</p>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+          <span class="skill-pill qa">Manual Testing</span>
+          <span class="skill-pill qa">Automation Testing</span>
+          <span class="skill-pill qa">Playwright</span>
+          <span class="skill-pill qa">Cypress</span>
+          <span class="skill-pill qa">K6 Performance testing</span>
+          <span class="skill-pill qa">API Testing</span>
+          <span class="skill-pill qa">Postman</span>
+          <span class="skill-pill qa">Bug Reporting</span>
+          <span class="skill-pill qa">Test Case Creation</span>
+          <span class="skill-pill qa">Jira</span>
+          <span class="skill-pill qa">Trello</span>
+          <span class="skill-pill qa">Regression Testing</span>
+          <span class="skill-pill qa">Smoke Testing</span>
+          <span class="skill-pill qa">UAT Testing</span>
+          <span class="skill-pill qa">SDLC / STLC</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== PROJECTS ===== -->
+<section id="projects">
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div class="text-center mb-16 fade-up">
+      <p class="section-label">Portfolio</p>
+      <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:800;">Selected Projects</h2>
+    </div>
+
+    <!-- QA Projects -->
+    <div class="mb-16">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2.5rem;" class="fade-up">
+        <span class="badge badge-blue"><i class="fas fa-bug"></i> QA Projects</span>
+        <div style="flex:1;height:1px;background:var(--glass-border);"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.5rem;">
+
+        <!-- QA Card 1 -->
+        <div class="project-card qa-card fade-up" style="padding:1.75rem;border-radius:4px;transition-delay:0.05s;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.25rem;">
+            <div>
+              <span class="badge badge-blue" style="margin-bottom:0.75rem;display:inline-block;">E2E Automation</span>
+              <h3 style="font-size:1.1rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">E-Commerce Testing Suite</h3>
+              <p style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem;">SauceDemo Platform</p>
+            </div>
+            <span style="font-size:1.5rem;opacity:0.3;">🛒</span>
+          </div>
+
+          <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+            End-to-end automation suite covering cart, checkout, login flows, and inventory sorting. Implemented Page Object Model architecture with full test reporting.
+          </p>
+
+          
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.25rem;">
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(79,195,247,0.08);color:var(--accent2);border-radius:2px;">Playwright</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(79,195,247,0.08);color:var(--accent2);border-radius:2px;">POM</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(79,195,247,0.08);color:var(--accent2);border-radius:2px;">JavaScript</span>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;">
+            <a href="https://github.com/lipprendy123/qa.git" target="_blank" style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--accent2);font-family:'Space Grotesk',sans-serif;font-weight:600;text-decoration:none;">
+              <i class="fab fa-github"></i> GitHub
+            </a>
+          </div>
+        </div>
+
+        <!-- QA Card 2 -->
+        <div class="project-card qa-card fade-up" style="padding:1.75rem;border-radius:4px;transition-delay:0.1s;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.25rem;">
+            <div>
+              <span class="badge badge-blue" style="margin-bottom:0.75rem;display:inline-block;">Automation Testing</span>
+              <h3 style="font-size:1.1rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">Automation Exercise</h3>
+              <p style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem;">E - Commerce Platform</p>
+            </div>
+            <span style="font-size:1.5rem;opacity:0.3;">👜</span>
+          </div>
+
+          <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+            Cypress E2E automation for Automation Exercise, focusing on core functionalities: User Authentication (Login/Register) and Shopping Cart flow. Designed to ensure reliability for basic user journeys.
+          </p>
+
+          
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.25rem;">
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(79,195,247,0.08);color:var(--accent2);border-radius:2px;">Postman</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(79,195,247,0.08);color:var(--accent2);border-radius:2px;">Automation Testing</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(79,195,247,0.08);color:var(--accent2);border-radius:2px;">Cypress</span>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;">
+            <a href="https://github.com/lipprendy123/cypress.git" target="_blank" style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--accent2);font-family:'Space Grotesk',sans-serif;font-weight:600;text-decoration:none;">
+              <i class="fab fa-github"></i> GitHub
+            </a>
+          </div>
+        </div>
+
+        <!-- QA Card 5 — Traveloka Manual Testing -->
+        <div class="project-card qa-card fade-up" style="padding:1.75rem;border-radius:4px;transition-delay:0.25s;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.25rem;">
+            <div>
+              <span class="badge badge-blue" style="margin-bottom:0.75rem;display:inline-block;">Manual Testing</span>
+              <h3 style="font-size:1.1rem;font-weight:700;">Traveloka — Auth, Search & Filter</h3>
+              <p style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem;">traveloka.com/id-id</p>
+            </div>
+            <span style="font-size:1.5rem;opacity:0.3;">✈️</span>
+          </div>
+
+          <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+           Manual testing on registration, login, destination search, date & guest filter, and checkout edge case validation. Fully documented per scenario with 11-column test case structure.
+          </p>
+
+          <!-- Kolom test case breakdown -->
+          <div style="margin-bottom:1.25rem;padding:0.85rem;background:rgba(79,195,247,0.04);border:1px solid rgba(79,195,247,0.1);border-radius:3px;">
+            <p style="font-size:0.65rem;letter-spacing:0.12em;color:var(--accent2);font-weight:600;margin-bottom:0.6rem;">TEST CASE STRUCTURE</p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+              <span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Scenario ID</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Description</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Pre Condition</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Steps to Execute</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Expected Result</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Actual Result</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Status</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Notes</span>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.6rem;margin-bottom:1.25rem;">
+            <div style="padding:0.65rem;background:rgba(79,195,247,0.05);border:1px solid rgba(79,195,247,0.1);border-radius:3px;text-align:center;">
+              <div style="font-size:1.25rem;font-weight:800;color:var(--accent2);">2</div>
+              <div style="font-size:0.6rem;color:var(--muted);letter-spacing:0.06em;">SCENARIOS</div>
+            </div>
+            <div style="padding:0.65rem;background:rgba(125,249,194,0.05);border:1px solid rgba(125,249,194,0.1);border-radius:3px;text-align:center;">
+              <div style="font-size:1.25rem;font-weight:800;color:var(--accent);">8+</div>
+              <div style="font-size:0.6rem;color:var(--muted);letter-spacing:0.06em;">TEST CASES</div>
+            </div>
+            <div style="padding:0.65rem;background:rgba(255,215,0,0.05);border:1px solid rgba(255,215,0,0.1);border-radius:3px;text-align:center;">
+              <div style="font-size:1.25rem;font-weight:800;color:var(--accent3);">✓</div>
+              <div style="font-size:0.6rem;color:var(--muted);letter-spacing:0.06em;">DOCUMENTED</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.25rem;">
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(79,195,247,0.08);color:var(--accent2);border-radius:2px;">Manual Testing</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(79,195,247,0.08);color:var(--accent2);border-radius:2px;">Google Sheets</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(79,195,247,0.08);color:var(--accent2);border-radius:2px;">Test Documentation</span>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;">
+            <a href="https://docs.google.com/spreadsheets/d/1cAlRvFPWasjFHI0jSr1zBNTWIjDhm2Kj6em0u7xzcfo/edit?gid=0#gid=0" target="_blank" style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--accent2);font-weight:600;text-decoration:none;">
+              <i class="fas fa-table"></i> View Test Cases
+            </a>
+          </div>
+        </div>
+
+        <!-- QA Card 6 — BuildWithAngga Manual Testing -->
+        <div class="project-card qa-card fade-up" style="padding:1.75rem;border-radius:4px;transition-delay:0.3s;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.25rem;">
+            <div>
+              <span class="badge badge-blue" style="margin-bottom:0.75rem;display:inline-block;">Manual Testing</span>
+              <h3 style="font-size:1.1rem;font-weight:700;">BuildWithAngga — Auth & Courses</h3>
+              <p style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem;">buildwithangga.com</p>
+            </div>
+            <span style="font-size:1.5rem;opacity:0.3;">🎓</span>
+          </div>
+
+          <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+            Manual testing on account registration, free class access, and enrollment flow. Focused on input validation, content accessibility, and navigation between learning modules.
+          </p>
+
+          <!-- Kolom test case breakdown -->
+          <div style="margin-bottom:1.25rem;padding:0.85rem;background:rgba(79,195,247,0.04);border:1px solid rgba(79,195,247,0.1);border-radius:3px;">
+            <p style="font-size:0.65rem;letter-spacing:0.12em;color:var(--accent2);font-weight:600;margin-bottom:0.6rem;">TEST CASE STRUCTURE</p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+              <span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Scenario ID</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Description</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Pre Condition</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Steps to Execute</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Expected Result</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Actual Result</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Status</span>
+<span style="font-size:0.65rem;padding:0.15rem 0.5rem;background:rgba(255,255,255,0.04);color:var(--muted);border-radius:2px;">Notes</span>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.6rem;margin-bottom:1.25rem;">
+            <div style="padding:0.65rem;background:rgba(79,195,247,0.05);border:1px solid rgba(79,195,247,0.1);border-radius:3px;text-align:center;">
+              <div style="font-size:1.25rem;font-weight:800;color:var(--accent2);">2</div>
+              <div style="font-size:0.6rem;color:var(--muted);letter-spacing:0.06em;">SCENARIOS</div>
+            </div>
+            <div style="padding:0.65rem;background:rgba(125,249,194,0.05);border:1px solid rgba(125,249,194,0.1);border-radius:3px;text-align:center;">
+              <div style="font-size:1.25rem;font-weight:800;color:var(--accent);">6+</div>
+              <div style="font-size:0.6rem;color:var(--muted);letter-spacing:0.06em;">TEST CASES</div>
+            </div>
+            <div style="padding:0.65rem;background:rgba(255,215,0,0.05);border:1px solid rgba(255,215,0,0.1);border-radius:3px;text-align:center;">
+              <div style="font-size:1.25rem;font-weight:800;color:var(--accent3);">✓</div>
+              <div style="font-size:0.6rem;color:var(--muted);letter-spacing:0.06em;">DOCUMENTED</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.25rem;">
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(79,195,247,0.08);color:var(--accent2);border-radius:2px;">Manual Testing</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(79,195,247,0.08);color:var(--accent2);border-radius:2px;">Google Sheets</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(79,195,247,0.08);color:var(--accent2);border-radius:2px;">Test Documentation</span>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;">
+            <a href="https://docs.google.com/spreadsheets/d/1EmO5sGhDuQrEYd9HJeNHrTsl6FG90I4xhwUEiMme7hA/edit?gid=1587278984#gid=1587278984" target="_blank" style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--accent2);font-weight:600;text-decoration:none;">
+              <i class="fas fa-table"></i> View Test Cases
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Dev Projects -->
+    <div>
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2.5rem;" class="fade-up">
+        <span class="badge badge-green"><i class="fas fa-code"></i> Dev Projects</span>
+        <div style="flex:1;height:1px;background:var(--glass-border);"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.5rem;">
+
+
+        <div class="project-card fade-up" style="padding:1.75rem;border-radius:4px;transition-delay:0.2s;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.25rem;">
+            <div>
+              <span class="badge badge-green" style="margin-bottom:0.75rem;display:inline-block;">Frontend</span>
+              <h3 style="font-size:1.1rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">Company Profile Website</h3>
+              <p style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem;">Landing Page</p>
+            </div>
+            <span style="font-size:1.5rem;opacity:0.3;">🏢</span>
+          </div>
+
+          <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+            Developed a company profile website for an animation production studio focused on creating children’s animated videos. Built a modern, responsive, and engaging interface to showcase services, portfolio, and studio information while making it easier for clients to connect and collaborate.
+          </p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.25rem;">
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">React.js</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">Tailwind</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">Framer Motion</span>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;">
+            <a href="https://jagatarastudio.com/" target="_blank" style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--muted);font-family:'Space Grotesk',sans-serif;font-weight:600;text-decoration:none;">
+              <i class="fas fa-external-link-alt"></i> Live Demo
+            </a>
+          </div>
+        </div>
+
+        <div class="project-card fade-up" style="padding:1.75rem;border-radius:4px;transition-delay:0.2s;">
+  <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.25rem;">
+    <div>
+      <span class="badge badge-blue" style="margin-bottom:0.75rem;display:inline-block;">Frontend</span>
+      <h3 style="font-size:1.1rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">Griya Mulia Cisauk</h3>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem;">Property / Real Estate Website</p>
+    </div>
+    <span style="font-size:1.5rem;opacity:0.3;">🏡</span>
+  </div>
+
+  <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+    Developed a property marketing website for Griya Mulia Cisauk residential development. Built a responsive and visually appealing interface to showcase housing units, facilities, location, and contact information for prospective buyers.
+  </p>
+
+  <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.25rem;">
+    <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">React.js</span>
+    <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">Tailwind</span>
+    <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">JavaScript</span>
+  </div>
+
+  <div style="display:flex;gap:0.75rem;">
+    <a href="https://estate-griya.vercel.app/" target="_blank" style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--muted);font-family:'Space Grotesk',sans-serif;font-weight:600;text-decoration:none;">
+      <i class="fas fa-external-link-alt"></i> Live Demo
+    </a>
+  </div>
+</div>
+
+        <!-- Dev Card 1 -->
+        <div class="project-card fade-up" style="padding:1.75rem;border-radius:4px;transition-delay:0.05s;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.25rem;">
+            <div>
+              <span class="badge badge-green" style="margin-bottom:0.75rem;display:inline-block;">MERN Stack</span>
+              <h3 style="font-size:1.1rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">Shayna LMS</h3>
+              <p style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem;">Platform Learning</p>
+            </div>
+            <span style="font-size:1.5rem;opacity:0.3;">📚</span>
+          </div>
+
+          <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+           A learning management system designed to help students learn online more effectively and efficiently.
+          </p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.25rem;">
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">React.js</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">Node.js</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">MongoDB</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">JWT</span>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;">
+            <a href="https://github.com/lipprendy123/be-lms" target="_blank" style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--accent);font-family:'Space Grotesk',sans-serif;font-weight:600;text-decoration:none;">
+              <i class="fab fa-github"></i> GitHub
+            </a>
+          </div>
+        </div>
+
+        <!-- Dev Card 2 -->
+        <div class="project-card fade-up" style="padding:1.75rem;border-radius:4px;transition-delay:0.1s;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.25rem;">
+            <div>
+              <span class="badge badge-green" style="margin-bottom:0.75rem;display:inline-block;">Fullstack</span>
+              <h3 style="font-size:1.1rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">Music Studio Booking App</h3>
+              <p style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem;">Real-time Scheduling System</p>
+            </div>
+            <span style="font-size:1.5rem;opacity:0.3;">🎸</span>
+          </div>
+
+          <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+            Studio reservation platform with real-time availability, conflict detection, payment flow simulation, admin dashboard, and booking history.
+          </p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.25rem;">
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">Next.js</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">Express.js</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">Socket.IO</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">MySQL</span>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;">
+            <a href="https://github.com/maghfur26/Ceria-Music.git" target="_blank" style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--accent);font-family:'Space Grotesk',sans-serif;font-weight:600;text-decoration:none;">
+              <i class="fab fa-github"></i> GitHub
+            </a>
+          </div>
+        </div>
+
+        <!-- Dev Card 3 -->
+        <div class="project-card fade-up" style="padding:1.75rem;border-radius:4px;transition-delay:0.15s;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.25rem;">
+            <div>
+              <span class="badge badge-green" style="margin-bottom:0.75rem;display:inline-block;">FULLSTACK</span>
+              <h3 style="font-size:1.1rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">Sistem Booking</h3>
+              <p style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem;">Sistem Bookings</p>
+            </div>
+            <span style="font-size:1.5rem;opacity:0.3;">👥</span>
+          </div>
+
+          <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;">
+            Developed a web-based application for facial treatment reservations at Keisha Beauty, including features such as authentication, Midtrans payment integration, and customer booking management.
+          </p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.25rem;">
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">React.js</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">Tailwind</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">Node.js</span>
+            <span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(125,249,194,0.08);color:var(--accent);border-radius:2px;">MongoDB</span>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;">
+            <a href="https://github.com/lipprendy123/rewrite-fe-kkp.git" target="_blank" style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--accent);font-family:'Space Grotesk',sans-serif;font-weight:600;text-decoration:none;">
+              <i class="fab fa-github"></i> Repo Frontend
+            </a>
+            <a href="https://github.com/lipprendy123/facial-server.git" target="_blank" style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--accent);font-family:'Space Grotesk',sans-serif;font-weight:600;text-decoration:none;">
+              <i class="fab fa-github"></i> Repo Backend
+            </a>
+          </div>
+        </div>
+
+        <!-- Dev Card 4 -->
+
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== EXPERIENCE ===== -->
+<section id="experience">
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:5rem;align-items:start;" class="exp-grid">
+
+      <div class="fade-up">
+        <p class="section-label">Career Path</p>
+        <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:800;line-height:1.1;">Experience &<br/><span style="color:var(--accent);">Growth</span></h2>
+        <p style="color:var(--muted);margin-top:1.5rem;font-size:0.9rem;line-height:1.7;">
+          From freelance projects to structured engineering work — each step built the foundation for where I am now.
+        </p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:3rem;" class="fade-up" style="transition-delay:0.2s;">
+
+        <!-- QA Tester -->
+        <div class="timeline-item">
+          <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+            <div>
+              <h3 style="font-size:1.05rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">QA Tester (Manual & Automation) — Independent Practice</h3>
+              <p style="font-size:0.85rem;color:var(--accent);margin-top:0.2rem;">Independent</p>
+            </div>
+            <span class="badge badge-green">2025 — Present</span>
+          </div>
+          <ul style="font-size:0.85rem;color:var(--muted);line-height:1.8;padding-left:1.2rem;display:flex;flex-direction:column;gap:0.3rem;">
+            <li>Performed manual testing (positive & negative) on Traveloka and BuildWithAngga — covering Auth, Search & Filter, and Course Enrollment modules.</li>
+            <li>Created structured test case documentation (Scenario ID, Steps, Expected/Actual Result, Status, Notes, etc.).</li>
+            <li>Conducted API testing with Postman to validate endpoints, status codes, and data integrity.</li>
+            <li>Built automation scripts using Playwright & Cypress for E2E workflows on Sauce Demo and Automation Exercise.</li>
+            <li>Documented bugs using structured reports aligned with Jira/Trello workflows.</li>
+            <li>Applied SDLC/STLC principles to organize and prioritize testing activities.</li>
+          </ul>
+        </div>
+
+        <!-- Griya Mulia Cisauk -->
+        <div class="timeline-item">
+          <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+            <div>
+              <h3 style="font-size:1.05rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">Frontend Developer — Griya Mulia Cisauk</h3>
+              <p style="font-size:0.85rem;color:var(--accent);margin-top:0.2rem;">Freelance Project</p>
+            </div>
+            <span class="badge badge-blue">February 2026 — March 2026</span>
+          </div>
+          <ul style="font-size:0.85rem;color:var(--muted);line-height:1.8;padding-left:1.2rem;display:flex;flex-direction:column;gap:0.3rem;">
+            <li>Built a housing/property website for Griya Mulia Cisauk residential development.</li>
+            <li>Designed and developed a responsive, visually appealing frontend suited for a property marketing audience.</li>
+            <li>Delivered the project end-to-end: requirements gathering, design implementation, and deployment.</li>
+          </ul>
+        </div>
+
+        <!-- Jagatara Studio -->
+        <div class="timeline-item">
+          <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+            <div>
+              <h3 style="font-size:1.05rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">Freelance Web Developer — Jagatara Studio</h3>
+              <p style="font-size:0.85rem;color:var(--accent);margin-top:0.2rem;">Freelance Project</p>
+            </div>
+            <span class="badge badge-blue">December 2025 — January 2026</span>
+          </div>
+          <ul style="font-size:0.85rem;color:var(--muted);line-height:1.8;padding-left:1.2rem;display:flex;flex-direction:column;gap:0.3rem;">
+            <li>Built a kids-friendly animation studio website within a one-month timeline.</li>
+            <li>Designed a responsive, visually engaging frontend tailored to a children-oriented audience.</li>
+            <li>Delivered end-to-end: requirements gathering, design implementation, and deployment.</li>
+          </ul>
+        </div>
+
+        <!-- Keisha Beauty -->
+        <div class="timeline-item">
+          <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+            <div>
+              <h3 style="font-size:1.05rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">Full-Stack Developer — Keisha Beauty</h3>
+              <p style="font-size:0.85rem;color:var(--accent);margin-top:0.2rem;">Project</p>
+            </div>
+            <span class="badge badge-gold">March 2025 — July 2025</span>
+          </div>
+          <ul style="font-size:0.85rem;color:var(--muted);line-height:1.8;padding-left:1.2rem;display:flex;flex-direction:column;gap:0.3rem;">
+            <li>Built a facial treatment booking website using Express.js and MongoDB (MVC architecture).</li>
+            <li>Developed RESTful APIs for service listing, user bookings, and admin management.</li>
+            <li>Integrated Midtrans (sandbox) for simulating secure online payments.</li>
+            <li>Built a responsive, animated frontend using React.js, TailwindCSS, and Framer Motion.</li>
+          </ul>
+        </div>
+
+        <!-- VOCASIA -->
+        <div class="timeline-item">
+          <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+            <div>
+              <h3 style="font-size:1.05rem;font-weight:700;font-family:'Space Grotesk',sans-serif;">Full-Stack Developer — Music Studio Booking System</h3>
+              <p style="font-size:0.85rem;color:var(--accent);margin-top:0.2rem;">VOCASIA</p>
+            </div>
+            <span class="badge badge-blue">September 2024 — December 2024</span>
+          </div>
+          <ul style="font-size:0.85rem;color:var(--muted);line-height:1.8;padding-left:1.2rem;display:flex;flex-direction:column;gap:0.3rem;">
+            <li>Developed a full-stack music studio booking app using Express.js and MongoDB (MVC).</li>
+            <li>Built RESTful APIs for managing customers, facilities, rooms, and booking schedules.</li>
+            <li>Designed and built the frontend using React.js, TailwindCSS, and Axios for API integration.</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+
+<!-- ===== CERTIFICATIONS ===== -->
+<section id="certifications">
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div class="text-center mb-16 fade-up">
+      <p class="section-label">Credentials</p>
+      <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:800;">Certifications</h2>
+      <p style="color:var(--muted);margin-top:0.75rem;font-size:0.95rem;">Proof of commitment to continuous learning.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;">
+
+      <!-- Cert Card Template — duplikat untuk setiap sertifikat -->
+      <div class="cert-card fade-up" style="transition-delay:0.05s;">
+        <div class="cert-img-wrap">
+          <!-- GANTI src dengan path gambar sertifikat lu -->
+          <img src="/qa.jpeg" alt="Certificate 1" class="cert-img" />
+          <div class="cert-overlay">
+            <a href="/qa.jpeg" data-type="image" data-src="/qa.jpeg" class="cert-view-btn" onclick="openCert(event, this)"></a>
+              <i class="fas fa-external-link-alt"></i> View Certificate
+            </a>
+          </div>
+          <div class="cert-badge-corner">
+            <i class="fas fa-certificate"></i>
+          </div>
+        </div>
+        <div class="cert-body">
+          <div style="display:flex;justify-content:space-between;align-items:start;gap:0.5rem;">
+            <div>
+              <h3 class="cert-title">QA</h3>
+              <p class="cert-issuer"><i class="fas fa-building" style="font-size:0.65rem;margin-right:0.3rem;"></i>BuildWithAngga</p>
+            </div>
+            <span class="badge badge-green" style="flex-shrink:0;font-size:0.62rem;">2026</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.85rem;">
+            <span class="cert-tag">Manual Testing</span>
+            <span class="cert-tag">STLC</span>
+            <span class="cert-tag">Positive & Negative case</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-card fade-up" style="transition-delay:0.1s;">
+        <div class="cert-img-wrap">
+          <img src="/vocasia.jpeg" alt="Certificate 2" class="cert-img" />
+          <div class="cert-overlay">
+          <a href="/Alif Rendy Pahlevi.pdf" data-type="pdf" data-src="/Alif Rendy Pahlevi.pdf" class="cert-view-btn" onclick="openCert(event, this)"></a>
+              <i class="fas fa-external-link-alt"></i> View Certificate
+            </a>
+          </div>
+          <div class="cert-badge-corner" style="color:var(--accent2);border-color:rgba(79,195,247,0.3);">
+            <i class="fas fa-certificate"></i>
+          </div>
+        </div>
+        <div class="cert-body">
+          <div style="display:flex;justify-content:space-between;align-items:start;gap:0.5rem;">
+            <div>
+              <h3 class="cert-title">MERN Stack</h3>
+              <p class="cert-issuer"><i class="fas fa-building" style="font-size:0.65rem;margin-right:0.3rem;"></i>Vocasia</p>
+            </div>
+            <span class="badge badge-blue" style="flex-shrink:0;font-size:0.62rem;">2025</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.85rem;">
+            <span class="cert-tag cert-tag-blue">Development</span>
+            <span class="cert-tag cert-tag-blue">Security</span>
+            <span class="cert-tag cert-tag-blue">Performance</span>
+            <span class="cert-tag cert-tag-blue">Testing</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-card fade-up" style="transition-delay:0.15s;">
+        <div class="cert-img-wrap">
+          <img src="/bnsp.jpeg" alt="Certificate 3" class="cert-img" />
+          <div class="cert-overlay">
+            <a href="/bnsp2.pdf" data-type="pdf" data-src="/bnsp2.pdf" class="cert-view-btn" onclick="openCert(event, this)"></a>
+              <i class="fas fa-external-link-alt"></i> View Certificate
+            </a>
+          </div>
+          <div class="cert-badge-corner" style="color:var(--accent3);border-color:rgba(255,215,0,0.3);">
+            <i class="fas fa-certificate"></i>
+          </div>
+        </div>
+        <div class="cert-body">
+          <div style="display:flex;justify-content:space-between;align-items:start;gap:0.5rem;">
+            <div>
+              <h3 class="cert-title">WEB DEVELOPER</h3>
+              <p class="cert-issuer"><i class="fas fa-building" style="font-size:0.65rem;margin-right:0.3rem;"></i>Lembaga Sertifikasi Profesi Digital Teknologi Informasi Indonesia</p>
+            </div>
+            <span class="badge badge-gold" style="flex-shrink:0;font-size:0.62rem;">2025</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.85rem;">
+            <span class="cert-tag cert-tag-blue">Development</span>
+            <span class="cert-tag cert-tag-blue">Security</span>
+            <span class="cert-tag cert-tag-blue">Performance</span>
+            <span class="cert-tag cert-tag-blue">Testing</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-card fade-up" style="transition-delay:0.2s;">
+        <div class="cert-img-wrap">
+          <img src="/mern2.jpeg" alt="Certificate 4" class="cert-img" />
+          <div class="cert-overlay">
+            <a href="/mern2.jpeg" data-type="image" data-src="/mern2.jpeg" class="cert-view-btn" onclick="openCert(event, this)"></a>
+              <i class="fas fa-external-link-alt"></i> View Certificate
+            </a>
+          </div>
+          <div class="cert-badge-corner">
+            <i class="fas fa-certificate"></i>
+          </div>
+        </div>
+        <div class="cert-body">
+          <div style="display:flex;justify-content:space-between;align-items:start;gap:0.5rem;">
+            <div>
+              <h3 class="cert-title">MERN Stack Development</h3>
+              <p class="cert-issuer"><i class="fas fa-building" style="font-size:0.65rem;margin-right:0.3rem;"></i>BuildWithAngga</p>
+            </div>
+            <span class="badge badge-green" style="flex-shrink:0;font-size:0.62rem;">2026</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.85rem;">
+            <span class="cert-tag">React JS</span>
+            <span class="cert-tag">Express</span>
+            <span class="cert-tag">REST API</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-card fade-up" style="transition-delay:0.2s;">
+        <div class="cert-img-wrap">
+          <img src="/lms.jpeg" alt="Certificate 4" class="cert-img" />
+          <div class="cert-overlay">
+            <a href="/lms.jpeg" data-type="image" data-src="/lms.jpeg" class="cert-view-btn" onclick="openCert(event, this)"></a>
+              <i class="fas fa-external-link-alt"></i> View Certificate
+            </a>
+          </div>
+          <div class="cert-badge-corner">
+            <i class="fas fa-certificate"></i>
+          </div>
+        </div>
+        <div class="cert-body">
+          <div style="display:flex;justify-content:space-between;align-items:start;gap:0.5rem;">
+            <div>
+              <h3 class="cert-title">MERN Stack Development</h3>
+              <p class="cert-issuer"><i class="fas fa-building" style="font-size:0.65rem;margin-right:0.3rem;"></i>BuildWithAngga</p>
+            </div>
+            <span class="badge badge-green" style="flex-shrink:0;font-size:0.62rem;">2026</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.85rem;">
+            <span class="cert-tag">React JS</span>
+            <span class="cert-tag">Express</span>
+            <span class="cert-tag">REST API</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== CONTACT ===== -->
+<section id="contact">
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div style="text-align:center;margin-bottom:4rem;" class="fade-up">
+      <p class="section-label">Get In Touch</p>
+      <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:800;margin-bottom:1rem;">Let's work together.</h2>
+      <p style="color:var(--muted);max-width:500px;margin:0 auto;line-height:1.7;font-size:0.95rem;">
+        Open to QA Tester (Manual & Automation) roles, Fullstack Developer positions, and freelance projects. Let's talk.
+      </p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;max-width:900px;margin:0 auto;" class="fade-up">
+
+      <a href="https://github.com/lipprendy123" target="_blank" class="contact-link" style="border-radius:4px;text-decoration:none;">
+        <div style="width:44px;height:44px;background:rgba(255,255,255,0.05);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="fab fa-github" style="font-size:1.2rem;color:var(--text);"></i>
+        </div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.9rem;">GitHub</div>
+          <div style="font-size:0.75rem;color:var(--muted);">github.com/alif</div>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto;font-size:0.75rem;color:var(--muted);"></i>
+      </a>
+
+      <a href="https://www.linkedin.com/in/alif-rendy-pahlevi-b3751725a/" target="_blank" class="contact-link" style="border-radius:4px;text-decoration:none;">
+        <div style="width:44px;height:44px;background:rgba(10,102,194,0.12);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="fab fa-linkedin-in" style="font-size:1.2rem;color:#4FC3F7;"></i>
+        </div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.9rem;">LinkedIn</div>
+          <div style="font-size:0.75rem;color:var(--muted);">linkedin.com/in/alif</div>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto;font-size:0.75rem;color:var(--muted);"></i>
+      </a>
+
+      <a href="mailto:alifrendy663@gmail.com" target="_blank" class="contact-link" style="border-radius:4px;text-decoration:none;">
+        <div style="width:44px;height:44px;background:rgba(125,249,194,0.08);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="fas fa-envelope" style="font-size:1.1rem;color:var(--accent);"></i>
+        </div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.9rem;">Email</div>
+          <div style="font-size:0.75rem;color:var(--muted);">alifrendy663@gmail.com</div>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto;font-size:0.75rem;color:var(--muted);"></i>
+      </a>
+
+      <a href="https://wa.me/6283807241152" target="_blank" class="contact-link" style="border-radius:4px;text-decoration:none;">
+        <div style="width:44px;height:44px;background:rgba(37,211,102,0.08);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="fab fa-whatsapp" style="font-size:1.2rem;color:#25D366;"></i>
+        </div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.9rem;">WhatsApp</div>
+          <div style="font-size:0.75rem;color:var(--muted);">+62 838-0724-1152</div>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto;font-size:0.75rem;color:var(--muted);"></i>
+      </a>
+
+      <a href="https://www.instagram.com/rndyalif" target="_blank" class="contact-link" style="border-radius:4px;text-decoration:none;">
+        <div style="width:44px;height:44px;background:rgba(37,211,102,0.08);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="fab fa-instagram style="font-size:1.2rem;color:#25D366;"></i>
+        </div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.9rem;">Instagram</div>
+          <div style="font-size:0.75rem;color:var(--muted);">@rndyalif</div>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto;font-size:0.75rem;color:var(--muted);"></i>
+      </a>
+
+    </div>
+
+    <!-- Big CTA -->
+    <div class="fade-up" style="margin-top:4rem;text-align:center;">
+      <div style="display:inline-block;padding:0.4rem 1.25rem;background:rgba(125,249,194,0.07);border:1px solid rgba(125,249,194,0.15);border-radius:2px;margin-bottom:1.5rem;">
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:0.7rem;letter-spacing:0.15em;color:var(--accent);">READY TO COLLABORATE</span>
+      </div>
+      <br/>
+      <a href="mailto:alifrendy663@gmail.com" class="btn-primary" style="font-size:0.85rem;padding:1rem 2.5rem;">
+        <i class="fas fa-paper-plane"></i> Send Me a Message
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="border-top:1px solid var(--glass-border);padding:2rem 0;">
+  <div class="max-w-7xl mx-auto px-6 flex items-center justify-between flex-wrap gap-4">
+    <div style="display:flex;align-items:center;gap:0.5rem;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:800;color:var(--accent);">AR</span>
+      <span style="font-size:0.65rem;color:var(--muted);letter-spacing:0.1em;">FULLSTACK DEV & QA</span>
+    </div>
+    <p style="font-size:0.75rem;color:var(--muted);">© 2026 — Stitched together by Me😉.</p>
+    <div style="display:flex;gap:1.5rem;">
+      <a href="https://github.com/lipprendy123" target="_blank" style="color:var(--muted);font-size:1rem;transition:color 0.3s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'"><i class="fab fa-github"></i></a>
+      <a href="https://www.linkedin.com/in/alif-rendy-pahlevi-b3751725a/" target="_blank" style="color:var(--muted);font-size:1rem;transition:color 0.3s;" onmouseover="this.style.color='var(--accent2)'" onmouseout="this.style.color='var(--muted)'"><i class="fab fa-linkedin-in"></i></a>
+      <a href="https://wa.me/6283807241152" target="_blank" style="color:var(--muted);font-size:1rem;transition:color 0.3s;" onmouseover="this.style.color='#25D366'" onmouseout="this.style.color='var(--muted)'"><i class="fab fa-whatsapp"></i></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const follower = document.getElementById('cursorFollower');
+  let mouseX = 0, mouseY = 0, followerX = 0, followerY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX - 5 + 'px';
+    cursor.style.top = mouseY - 5 + 'px';
+  });
+
+  function animateFollower() {
+    followerX += (mouseX - followerX - 18) * 0.12;
+    followerY += (mouseY - followerY - 18) * 0.12;
+    follower.style.left = followerX + 'px';
+    follower.style.top = followerY + 'px';
+    requestAnimationFrame(animateFollower);
+  }
+  animateFollower();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(2.5)';
+      follower.style.transform = 'scale(1.4)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      follower.style.transform = 'scale(1)';
+    });
+  });
+
+  // Navbar scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Hamburger
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  function closeMobile() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  }
+
+  // Scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  document.querySelectorAll('.fade-up').forEach((el, i) => {
+    observer.observe(el);
+  });
+
+  // Responsive grids
+  function handleResize() {
+    const w = window.innerWidth;
+    const aboutGrid = document.querySelector('.about-grid');
+    const skillsGrid = document.querySelector('.skills-grid');
+    const expGrid = document.querySelector('.exp-grid');
+    if (aboutGrid) aboutGrid.style.gridTemplateColumns = w < 768 ? '1fr' : '1fr 1fr';
+    if (skillsGrid) skillsGrid.style.gridTemplateColumns = w < 768 ? '1fr' : '1fr 1fr';
+    if (expGrid) expGrid.style.gridTemplateColumns = w < 900 ? '1fr' : '1fr 2fr';
+  }
+  handleResize();
+  window.addEventListener('resize', handleResize);
+
+  function openCert(e, el) {
+  e.preventDefault();
+  const type = el.getAttribute('data-type');
+  const src  = el.getAttribute('data-src');
+
+  if (type === 'pdf') {
+    window.open(src, '_blank');
+  } else {
+    const lb = document.getElementById('certLightbox');
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxDownload').href = src;
+    lb.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeLightbox() {
+  document.getElementById('certLightbox').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+// Tutup lightbox pakai tombol Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLightbox();
+});
+</script>
+
+<!-- Lightbox untuk sertifikat JPG -->
+<div id="certLightbox" onclick="closeLightbox()" style="
+  display:none; position:fixed; inset:0; z-index:9999;
+  background:rgba(0,0,0,0.92); backdrop-filter:blur(16px);
+  align-items:center; justify-content:center; padding:2rem; cursor:zoom-out;
+">
+  <div onclick="event.stopPropagation()" style="position:relative; max-width:860px; width:100%;">
+    <!-- Close button -->
+    <button onclick="closeLightbox()" style="
+      position:absolute; top:-14px; right:-14px; z-index:10;
+      width:36px; height:36px; border-radius:50%;
+      background:var(--accent); color:var(--bg); border:none; cursor:pointer;
+      font-size:0.85rem; display:flex; align-items:center; justify-content:center;
+      font-family:'Space Grotesk',sans-serif; font-weight:800;
+      box-shadow:0 4px 20px rgba(125,249,194,0.4);
+    ">✕</button>
+    <!-- Image -->
+    <img id="lightboxImg" src="" alt="Certificate" style="
+      width:100%; border-radius:6px; display:block;
+      border:1px solid rgba(125,249,194,0.15);
+      box-shadow:0 30px 80px rgba(0,0,0,0.8);
+    " />
+    <!-- Download button -->
+    <div style="margin-top:1rem; text-align:center;">
+      <a id="lightboxDownload" href="" download style="
+        display:inline-flex; align-items:center; gap:0.5rem;
+        padding:0.55rem 1.25rem;
+        background:rgba(125,249,194,0.08); color:var(--accent);
+        border:1px solid rgba(125,249,194,0.2); border-radius:3px;
+        font-family:'Space Grotesk',sans-serif; font-size:0.75rem; font-weight:600;
+        letter-spacing:0.08em; text-decoration:none; text-transform:uppercase;
+        transition:all 0.2s ease;
+      ">
+        <i class="fas fa-download"></i> Download Certificate
+      </a>
+    </div>
+  </div>
+</div>
+</body>
+</html>
